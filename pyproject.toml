@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resprisk"
+version = "0.1.0"
+description = "Multimodal respiratory sound screening and pulmonary risk stratification (capstone, Batch 2 CSE(DS)-3)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "tensorflow-cpu>=2.16",
+    "keras>=3",
+    "librosa",
+    "soundfile",
+    "scipy",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "xgboost",
+    "shap",
+    "matplotlib",
+    "seaborn",
+    "flask",
+    "pyyaml",
+    "joblib",
+    "tqdm",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+# kaggle is only needed by the download helpers (WP2); kept optional so an
+# offline `pip install -e .` never has to fetch it. requirements.txt lists it.
+download = ["kaggle"]
+dev = ["pytest", "playwright", "pyflakes"]
+
+[project.scripts]
+resprisk = "resprisk.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["resprisk*", "app*"]

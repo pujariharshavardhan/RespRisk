@@ -1,0 +1,15 @@
+# Experiment F_md: Proposed model with modality dropout (gate-collapse fix)
+# Merged over config.yaml by resprisk.config.load(exp="F_md") / train.run.with_exp (the model section too).
+# As F, plus model.fusion.modality_dropout 0.5: in training, half of the samples see no clinical
+# projection and the gate is renormalised over the acoustic and handcrafted branches.
+exp:
+  id: F_md
+  kind: neural
+  branches: [A, B, C]
+  acoustic: full
+  fusion: gated
+  heads: [disease, risk]
+  lambda_risk: 1.0
+model:
+  fusion:
+    modality_dropout: 0.5

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Terms of use | Respiratory sound screening{% endblock %}
+{% block content %}
+<article class="prose">
+  <p class="section-label">Terms</p>
+  <h2>Terms of use</h2>
+  <p>This site is a research prototype built by students as a university capstone project. It is offered for demonstration and teaching only.</p>
+
+  <h2>No medical use</h2>
+  <p>{{ disclaimer }} The output is a statistical guess from a model trained on a small public dataset. It can be wrong in ways that are hard to predict. Do not use it to diagnose, treat, or rule out any illness, and do not delay seeing a doctor because of anything shown here.</p>
+
+  <h2>What the model was trained on</h2>
+  <p>The sound model learned from the Asthma Detection Dataset v2, a public collection of short chest recordings in five classes. The clinical fields (age, SpO2, sex, smoking and symptoms) were simulated from published ranges, because the dataset has none. The risk tier therefore follows a simulated risk index.</p>
+
+  <h2>Your uploads</h2>
+  <p>Only upload recordings that you have the right to use. Please do not upload recordings of other people without their permission. See the <a href="{{ url_for('privacy') }}">privacy page</a> for what is kept.</p>
+
+  <h2>No warranty</h2>
+  <p>The site is provided as is, without any warranty. The authors accept no liability for any use of its output.</p>
+</article>
+{% endblock %}

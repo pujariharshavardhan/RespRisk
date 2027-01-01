@@ -1,0 +1,85 @@
+<article class="panel result" id="result">
+  <div class="verdict">
+    <span class="disease">{{ result.disease_display }}</span>
+    <span class="prob">{{ "%.0f" | format(result.p_top * 100) }}% probability</span>
+    {% if result.risk_display %}<span class="badge">{{ result.risk_display }} risk</span>{% endif %}
+  </div>
+
+  <div class="columns block">
+    <div>
+      <h3>Disease probabilities</h3>
+      <ul class="bars">
+        {% for c in result.classes %}
+        <li class="{% if c.key == result.disease %}top{% endif %}">
+          <span class="name">{{ c.label }}</span>
+          <span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f' | format(c.p * 100) }}%"></span></span>
+          <span class="num">{{ "%.0f" | format(c.p * 100) }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3>Risk tier</h3>
+      <ul class="bars">
+        {% for t in result.tiers %}
+        <li class="{% if t.key == result.risk %}top{% endif %}">
+          <span class="name">{{ t.label }}</span>
+          <span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f' | format(t.p * 100) }}%"></span></span>
+          <span class="num">{{ "%.0f" | format(t.p * 100) }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if result.gates %}
+      <h3 class="sub">Branch shares</h3>
+      <dl class="gates">
+        {% for g in result.gates %}
+        <div><dt>{{ g.label }}</dt><dd>{{ "%.0f" | format(g.share * 100) }}%</dd></div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Spectrogram and Grad-CAM</h3>
+    <div class="spectra">
+      <figure>
+        <img src="data:image/png;base64,{{ result.mel_png_base64 }}" alt="Mel spectrogram of the uploaded recording" width="251" height="128">
+        <figcaption>Mel spectrogram. Time runs left to right over 4 s; low frequencies at the bottom.</figcaption>
+      </figure>
+      <figure>
+        {% if result.gradcam_png_base64 %}
+        <img src="data:image/png;base64,{{ result.gradcam_png_base64 }}" alt="Grad-CAM overlay showing the regions that drove the disease prediction" width="251" height="128">
+        <figcaption>Grad-CAM overlay. Brighter regions pushed the model towards {{ result.disease_display }}.</figcaption>
+        {% else %}
+        <p class="note">Grad-CAM overlay unavailable for this request.</p>
+        {% endif %}
+      </figure>
+    </div>
+  </div>
+
+  {% if result.attn %}
+  <div class="block">
+    <h3>Attention over time</h3>
+    <div class="attn" aria-hidden="true">
+      {% set amax = result.attn | max %}
+      {% for a in result.attn %}<span style="height: {{ '%.0f' | format((a / amax * 100) if amax > 0 else 0) }}%"></span>{% endfor %}
+    </div>
+    <p class="note">Weight of each of the 15 time steps in the recording, start on the left.</p>
+  </div>
+  {% endif %}
+
+  <div class="block">
+    <h3>Top contributing features</h3>
+    {% if result.shap_top %}
+    <ul class="shap">
+      {% for f in result.shap_top %}
+      <li><span>{{ f.label }} <span class="group">{{ f.group }}</span></span><span class="value">{{ "%+.3f" | format(f.value) }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="note">{{ result.shap_note }}</p>
+  </div>
+
+  <p class="disclaimer">{{ disclaimer }}</p>
+</article>

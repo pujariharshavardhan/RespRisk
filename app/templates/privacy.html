@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Privacy | Respiratory sound screening{% endblock %}
+{% block content %}
+<article class="prose">
+  <p class="section-label">Privacy</p>
+  <h2>Privacy</h2>
+  <p>This page explains what happens to the information you send.</p>
+
+  <h2>The audio file</h2>
+  <p>Your recording is read into memory, turned into a spectrogram and a few numeric features, and then discarded when the request ends. The audio is never written to disk and never stored, by this site or by any third party.</p>
+
+  <h2>What is kept</h2>
+  <p>Each prediction adds one row to a small local database on the machine that runs the app. The row holds the time, the file name, the form values (age, SpO2, sex, smoking, pack-years and the ticked symptoms) and the prediction (disease, probability, risk tier and the three most likely classes). The last {{ history_rows }} rows are shown under the form so a presenter can compare runs.</p>
+  <p>Please do not enter names or other details that identify a person. The form has no field for them.</p>
+
+  <h2>What is not collected</h2>
+  <p>There are no accounts, no cookies for tracking, no analytics and no external scripts or fonts. Nothing is sent to any other server.</p>
+
+  <h2>Removing the history</h2>
+  <p>The history lives in one file, <code>{{ db_path }}</code>. Deleting that file removes every stored row.</p>
+</article>
+{% endblock %}

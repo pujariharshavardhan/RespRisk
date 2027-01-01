@@ -1,0 +1,11 @@
+# Experiment F: Proposed model
+# build_plan section 1.4. Merged over config.yaml by resprisk.config.load(exp="F").
+# Branches: A = acoustic (Mel CNN-BiLSTM-attention), B = handcrafted 70-d, C = clinical 13-d.
+exp:
+  id: F
+  kind: neural
+  branches: [A, B, C]
+  acoustic: full
+  fusion: gated
+  heads: [disease, risk]
+  lambda_risk: 1.0

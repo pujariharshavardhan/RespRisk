@@ -1,0 +1,17 @@
+{% if history %}
+<table>
+  <thead><tr><th scope="col">Time (UTC)</th><th scope="col">File</th><th scope="col">Disease</th><th scope="col">Risk</th></tr></thead>
+  <tbody>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.when or h.ts }}</td>
+      <td class="file">{{ h.filename }}</td>
+      <td>{{ h.disease_display }} <span class="num">{{ "%.0f" | format((h.disease_prob or 0) * 100) }}%</span></td>
+      <td>{{ h.risk_display or "" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="note">No predictions yet.</p>
+{% endif %}

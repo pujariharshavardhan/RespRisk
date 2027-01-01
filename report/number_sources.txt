@@ -1,0 +1,116 @@
+# Numbers quoted from the base paper (spec AC-4.8 / AC-8.2). Owner: WP5 creates, WP9 extends.
+# Format: one fact per line, "<key> <value> reported by <source>"; "#" starts a comment.
+# Every literal number that is not computed from results/ must appear here with its source.
+#
+# Base paper: Saky et al. 2025, "Multimodal respiratory sound classification with handcrafted and deep
+# acoustic features" (the Plan's reference [1]); Asthma Detection Dataset v2 (1,211 clips, 5 classes).
+# Plan reproduction target: within ~2 points of the Full model (Plan section 6.1), logged, never asserted.
+
+# --- Full model (B3 reproduction target): Paper Table 3/4 (test set) ---
+B3.accuracy 0.9121 reported by Saky et al. 2025 Table 3/4 (Full model, test set)
+B3.macro_f1 0.8990 reported by Saky et al. 2025 Table 3/4 (Full model, test set)
+B3.macro_auc 0.9866 reported by Saky et al. 2025 Table 3/4 (Full model, test set)
+B3.reproduction_tolerance 0.02 reported by the Plan section 6.1 ("within ~2 points")
+
+# --- Paper Table 5 ablation variants (accuracy / macro-F1 / macro-AUC) ---
+# A = acoustic branch only (our A1), B = handcrafted only (our A2), C = CNN only, no BiLSTM/attention (our A3),
+# D = CNN-BiLSTM without attention (our A4). Mapping per build_plan section 1.4 / spec AC-5.1.
+paper.table5.full.accuracy 0.9121 reported by Saky et al. 2025 Table 5 (Full)
+paper.table5.full.macro_f1 0.8990 reported by Saky et al. 2025 Table 5 (Full)
+paper.table5.full.macro_auc 0.9866 reported by Saky et al. 2025 Table 5 (Full)
+paper.table5.A.accuracy 0.9066 reported by Saky et al. 2025 Table 5 (variant A, acoustic only; our A1)
+paper.table5.A.macro_f1 0.8716 reported by Saky et al. 2025 Table 5 (variant A; our A1)
+paper.table5.A.macro_auc 0.9680 reported by Saky et al. 2025 Table 5 (variant A; our A1)
+paper.table5.B.accuracy 0.7912 reported by Saky et al. 2025 Table 5 (variant B, handcrafted only; our A2)
+paper.table5.B.macro_f1 0.7389 reported by Saky et al. 2025 Table 5 (variant B; our A2)
+paper.table5.B.macro_auc 0.9481 reported by Saky et al. 2025 Table 5 (variant B; our A2)
+paper.table5.C.accuracy 0.8352 reported by Saky et al. 2025 Table 5 (variant C, CNN only; our A3)
+paper.table5.C.macro_f1 0.8069 reported by Saky et al. 2025 Table 5 (variant C; our A3)
+paper.table5.C.macro_auc 0.9590 reported by Saky et al. 2025 Table 5 (variant C; our A3)
+paper.table5.D.accuracy 0.8736 reported by Saky et al. 2025 Table 5 (variant D, no attention; our A4)
+paper.table5.D.macro_f1 0.8506 reported by Saky et al. 2025 Table 5 (variant D; our A4)
+paper.table5.D.macro_auc 0.9668 reported by Saky et al. 2025 Table 5 (variant D; our A4)
+
+# --- Paper Table 4 per-class precision / recall / F1 / support / AUC (Full model, test set, N = 182) ---
+# Transcribed by the coordinator from Base paper-1.pdf (Saky et al. 2025, Table 4).
+paper.table4.bronchial.precision 0.8667 reported by Saky et al. 2025 Table 4 (bronchial)
+paper.table4.bronchial.recall 0.8125 reported by Saky et al. 2025 Table 4 (bronchial)
+paper.table4.bronchial.f1 0.8387 reported by Saky et al. 2025 Table 4 (bronchial)
+paper.table4.bronchial.support 16 reported by Saky et al. 2025 Table 4 (bronchial)
+paper.table4.bronchial.auc 0.99 reported by Saky et al. 2025 Table 4 (bronchial)
+paper.table4.asthma.precision 0.878 reported by Saky et al. 2025 Table 4 (asthma)
+paper.table4.asthma.recall 0.8372 reported by Saky et al. 2025 Table 4 (asthma)
+paper.table4.asthma.f1 0.8571 reported by Saky et al. 2025 Table 4 (asthma)
+paper.table4.asthma.support 43 reported by Saky et al. 2025 Table 4 (asthma)
+paper.table4.asthma.auc 0.972 reported by Saky et al. 2025 Table 4 (asthma)
+paper.table4.copd.precision 0.9516 reported by Saky et al. 2025 Table 4 (copd)
+paper.table4.copd.recall 0.9833 reported by Saky et al. 2025 Table 4 (copd)
+paper.table4.copd.f1 0.9672 reported by Saky et al. 2025 Table 4 (copd)
+paper.table4.copd.support 60 reported by Saky et al. 2025 Table 4 (copd)
+paper.table4.copd.auc 0.998 reported by Saky et al. 2025 Table 4 (copd)
+paper.table4.healthy.precision 0.9474 reported by Saky et al. 2025 Table 4 (healthy)
+paper.table4.healthy.recall 0.9 reported by Saky et al. 2025 Table 4 (healthy)
+paper.table4.healthy.f1 0.9231 reported by Saky et al. 2025 Table 4 (healthy)
+paper.table4.healthy.support 20 reported by Saky et al. 2025 Table 4 (healthy)
+paper.table4.healthy.auc 0.994 reported by Saky et al. 2025 Table 4 (healthy)
+paper.table4.pneumonia.precision 0.8889 reported by Saky et al. 2025 Table 4 (pneumonia)
+paper.table4.pneumonia.recall 0.9302 reported by Saky et al. 2025 Table 4 (pneumonia)
+paper.table4.pneumonia.f1 0.9091 reported by Saky et al. 2025 Table 4 (pneumonia)
+paper.table4.pneumonia.support 43 reported by Saky et al. 2025 Table 4 (pneumonia)
+paper.table4.pneumonia.auc 0.978 reported by Saky et al. 2025 Table 4 (pneumonia)
+paper.table4.n_test 182 reported by Saky et al. 2025 Section 4.2 (independent test set size)
+paper.table3.macro_precision 0.9065 reported by Saky et al. 2025 Table 3
+paper.table3.macro_recall 0.8927 reported by Saky et al. 2025 Table 3
+paper.table4.weighted_f1 0.9113 reported by Saky et al. 2025 Table 4 (weighted average)
+paper.section4.test_loss 0.3119 reported by Saky et al. 2025 Section 4.2
+paper.section4.best_val_accuracy 0.9286 reported by Saky et al. 2025 Section 4.1 (epoch 58)
+
+# --- Dataset counts (Plan Table, spec AC-1.1) ---
+dataset.asthma.count 288 reported by the Plan data table (Asthma Detection Dataset v2)
+dataset.bronchial.count 104 reported by the Plan data table (Asthma Detection Dataset v2)
+dataset.copd.count 401 reported by the Plan data table (Asthma Detection Dataset v2)
+dataset.healthy.count 133 reported by the Plan data table (Asthma Detection Dataset v2)
+dataset.pneumonia.count 255 reported by the Plan data table (Asthma Detection Dataset v2)
+dataset.total.count 1211 reported by the Plan data table (Asthma Detection Dataset v2)
+
+# --- Plan soft targets (spec section 5, Plan section 6.4). Added by WP9. Format as above. ---
+plan.target.b3_accuracy_low 0.89 reported by the Plan section 6.4 (B3 reproduction band, spec section 5)
+plan.target.b3_accuracy_high 0.93 reported by the Plan section 6.4 (B3 reproduction band, spec section 5)
+plan.target.b3_macro_f1_low 0.88 reported by the Plan section 6.4 (spec section 5)
+plan.target.b3_macro_f1_high 0.90 reported by the Plan section 6.4 (spec section 5)
+plan.target.b3_macro_auc_low 0.97 reported by the Plan section 6.4 (spec section 5)
+plan.target.b3_macro_auc_high 0.99 reported by the Plan section 6.4 (spec section 5)
+plan.target.f_accuracy 0.92 reported by the Plan section 6.4 (F disease accuracy, spec section 5)
+plan.target.f_macro_f1 0.90 reported by the Plan section 6.4 (F disease macro-F1, spec section 5)
+plan.target.f_macro_auc 0.98 reported by the Plan section 6.4 (F disease macro AUC, spec section 5)
+plan.target.f_risk_macro_f1 0.85 reported by the Plan section 6.4 (F risk macro-F1, spec section 5)
+plan.target.f_risk_qwk 0.85 reported by the Plan section 6.4 (F risk QWK, spec section 5)
+plan.target.f_risk_high_recall 0.90 reported by the Plan section 6.4 (F High-risk recall, spec section 5)
+plan.target.b2_leakage_max 0.70 reported by the Plan section 11 / spec AC-3.6 (clinical-only validation accuracy ceiling)
+plan.target.b2_expected_low 0.45 reported by the spec section 5 (expected B2 clinical-only disease accuracy band)
+plan.target.b2_expected_high 0.65 reported by the spec section 5 (expected B2 clinical-only disease accuracy band)
+plan.target.f_vs_b2_risk_margin 0.02 reported by the spec section 5 / summary.py ("clearly above" read as >= +0.02 macro-F1)
+plan.target.external_low 0.75 reported by the Plan section 6.4 (ICBHI external accuracy band)
+plan.target.external_high 0.85 reported by the Plan section 6.4 (ICBHI external accuracy band)
+plan.target.cv_sd_max 0.03 reported by the spec section 5 (sd of F disease macro-F1 over 5 folds)
+plan.target.mcnemar_alpha 0.05 reported by the spec section 5 (McNemar significance level)
+plan.target.sanity_max_corr 0.5 reported by the Plan section 7 / spec AC-6.5 (Grad-CAM randomisation check)
+plan.target.inference_ms 300 reported by the spec section 5 (per clip, features + F, laptop CPU)
+
+# --- Plan / spec dataset facts. Added by WP9. ---
+plan.dataset.icbhi.recordings 920 reported by the Plan section 2 (ICBHI 2017, Rocha et al. 2019)
+plan.dataset.icbhi.patients 126 reported by the Plan section 2 (ICBHI 2017, Rocha et al. 2019)
+plan.dataset.icbhi.copd_share 86 reported by the spec risk R9 (COPD share of ICBHI recordings, approximate, percent)
+plan.dataset.asthma.class_sum 1181 computed from the Plan per-class counts above (288 + 104 + 401 + 133 + 255; the Plan states 1211)
+plan.dataset.asthma.size_mb 500 reported by the spec section 4 (approximate Asthma audio size, MB)
+plan.dataset.icbhi.size_gb 4 reported by the spec section 4 (approximate ICBHI download size, GB)
+paper.section3.gradcam_band_low_hz 400 reported by Saky et al. 2025 Section 3.9.1 (band highlighted by Grad-CAM)
+paper.section3.gradcam_band_high_hz 2000 reported by Saky et al. 2025 Section 3.9.1 (band highlighted by Grad-CAM)
+paper.section3.split_train 70 reported by Saky et al. 2025 Section 3.3.4 (70/15/15 split, percent)
+paper.section3.split_val 15 reported by Saky et al. 2025 Section 3.3.4 (70/15/15 split, percent)
+paper.section3.mfcc_top_n 5 reported by Saky et al. 2025 (MFCC 1-5 among the most influential features)
+plan.laptop.threads 8 reported by the spec section 4 (Ram's Windows laptop, 8 threads)
+plan.cloud.vcpus 2 reported by the spec section 4 (cloud workspace, 2 vCPU)
+plan.tf.min_version 2.16 reported by the spec AC-0.3 (tensorflow-cpu >= 2.16)
+plan.tf.fallback_version 2.15 reported by the spec decision F11 (TF 2.15 CPU fallback)
+plan.python.min_version 3.10 reported by the spec AC-0.3 (Python 3.10+)

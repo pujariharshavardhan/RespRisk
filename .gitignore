@@ -1,0 +1,33 @@
+# --- data (AC-0.6; audio never committed) ---
+data/raw/
+data/icbhi/
+data/cache/
+data/cache_quick/
+data/aug_bank/
+data/aug_bank_quick/
+
+# --- generated results (build_plan 1.1: only results/.gitkeep is tracked) ---
+results/*
+!results/.gitkeep
+results/models/*.keras
+results_quick/
+
+# --- app ---
+app/predictions.db
+
+# --- secrets (AC-0.6) ---
+.env
+kaggle.json
+**/kaggle.json
+
+# --- python / tooling ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store

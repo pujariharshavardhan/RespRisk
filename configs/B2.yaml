@@ -1,0 +1,11 @@
+# Experiment B2: Baseline 2: clinical only, XGBoost, separate disease and risk models, leakage guard (WP4)
+# build_plan section 1.4. Merged over config.yaml by resprisk.config.load(exp="B2").
+# Branches: A = acoustic (Mel CNN-BiLSTM-attention), B = handcrafted 70-d, C = clinical 13-d.
+exp:
+  id: B2
+  kind: classical
+  branches: [C]
+  acoustic: null
+  fusion: none
+  heads: [disease, risk]
+  lambda_risk: null

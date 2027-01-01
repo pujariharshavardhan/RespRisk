@@ -1,0 +1,70 @@
+# resp-risk master configuration (spec AC-0.2, build_plan section 1.2).
+# Owner: WP1. Other work packages read only; a missing key is reported to the coordinator.
+# Per-experiment overrides: configs/<exp>.yaml.  Env override: RESPRISK_<SECTION>__<KEY>=value
+# (e.g. RESPRISK_PATHS__ASTHMA_RAW=tests/fixtures/audio/asthma, RESPRISK_CPU__THREADS=8).
+seed: 42
+paths: {asthma_raw: data/raw/asthma, icbhi: data/icbhi, splits: data/splits, split_file: data/splits/asthma_split.csv,
+        cv_file: data/splits/cv_folds.csv, qc_removed: data/qc_removed.csv, clinical: data/clinical.csv,
+        combined: data/combined.csv, cache: data/cache, aug_bank: data/aug_bank, results: results,
+        models: results/models, preds: results/preds, runs: results/runs, eda: results/eda, app_db: app/predictions.db}
+quick: {results: results_quick, cache: data/cache_quick, aug_bank: data/aug_bank_quick, max_clips_per_class: 40,
+        epochs: 2, cv_folds: 2, aug_bank_size: 1, shap_max_samples: 8, shap_nsamples: 32}
+cpu: {threads: 2, max_epochs: null, steps_per_epoch: null, cv_max_epochs: 40}
+audio: {sample_rate: 16000, clip_seconds: 4.0, n_samples: 64000, bandpass: {enabled: false, low_hz: 50, high_hz: 2500, order: 4},
+        crop: center}
+qc: {clip_threshold: 0.99, clip_fraction: 0.10, rms_floor: 0.005}
+mel: {n_mels: 128, n_fft: 1024, hop_length: 256, window: hamming, top_db: 80, n_frames: 251}
+handcrafted: {n_mfcc: 20, n_chroma: 12, dim: 70}
+augment: {bank_size: 4, p_clean: 0.2, time_stretch: [0.9, 1.1], pitch_semitones: 2.0, snr_db: [15, 30],
+          specaugment: {p: 0.5, time_masks: 2, time_max: 20, freq_masks: 2, freq_max: 16}}
+split: {train: 0.70, val: 0.15, test: 0.15, cv_folds: 5, inner_val: 0.15,
+        patient_id_regexes: ["^(?P<pid>[^/]+/P\\d+)(?=[A-Za-z])", "^(?P<pid>[A-Za-z]+\\d+)[_-]", "^(?P<pid>\\d+)[_-]", "^(?P<pid>[A-Za-z]+_\\d+)_"],
+        min_id_coverage: 0.5}
+icbhi: {window_seconds: 4.0, class_map: {COPD: copd, Pneumonia: pneumonia, Asthma: asthma, Healthy: healthy,
+        Bronchiectasis: bronchial, Bronchiolitis: bronchial, URTI: null, LRTI: null},
+        approximate: [Bronchiectasis, Bronchiolitis]}
+clinical:
+  background_share: 0.25
+  leakage_max_val_accuracy: 0.70
+  min_tier_share: 0.15
+  age:   {healthy: [35, 12], asthma: [30, 15], bronchial: [45, 15], pneumonia: [55, 20], copd: [65, 9], background: [45, 20], clip: [5, 90], source: ""}
+  spo2:  {healthy: [97.5, 1.0], asthma: [95.5, 1.8], bronchial: [95.5, 1.5], pneumonia: [92.5, 2.8], copd: [92.0, 2.5], background: [95, 3], clip: [82, 100], source: ""}
+  smoking: {healthy: [0.70, 0.15, 0.15], asthma: [0.60, 0.25, 0.15], bronchial: [0.45, 0.30, 0.25], pneumonia: [0.50, 0.30, 0.20], copd: [0.15, 0.45, 0.40], background: [0.45, 0.30, 0.25], source: ""}
+  pack_years: {median: {healthy: 10, asthma: 10, bronchial: 10, pneumonia: 10, copd: 30, background: 12}, log_sd: 0.6, clip: [0, 120], source: ""}
+  symptoms:
+    cough:      {healthy: 0.10, asthma: 0.60, bronchial: 0.75, pneumonia: 0.80, copd: 0.70, background: 0.45}
+    wheeze:     {healthy: 0.10, asthma: 0.80, bronchial: 0.45, pneumonia: 0.25, copd: 0.60, background: 0.35}
+    dyspnoea:   {healthy: 0.05, asthma: 0.55, bronchial: 0.40, pneumonia: 0.60, copd: 0.75, background: 0.40}
+    fever:      {healthy: 0.05, asthma: 0.10, bronchial: 0.30, pneumonia: 0.75, copd: 0.15, background: 0.25}
+    chest_pain: {healthy: 0.05, asthma: 0.20, bronchial: 0.25, pneumonia: 0.50, copd: 0.25, background: 0.25}
+    sputum:     {healthy: 0.05, asthma: 0.25, bronchial: 0.60, pneumonia: 0.55, copd: 0.65, background: 0.35}
+    source: ""
+  sex_p_male: 0.5
+  risk:
+    diagnosis_points: {healthy: 0, bronchial: 1, asthma: 2, pneumonia: 3, copd: 3}
+    spo2_points: [[96, 0], [94, 1], [92, 2], [-1, 3]]      # lower bound, points; first match from the top
+    age_points: [[65, 2], [40, 1], [-1, 0]]
+    smoking_points: {never: 0, former: 1, current: 2}
+    pack_years_bonus: {threshold: 20, points: 1}
+    symptom_points: {dyspnoea: 1, fever: 1, chest_pain: 1, cap: 3}
+    tier_cutoffs: {moderate_min: 4, high_min: 8}
+    cutoff_search: 2
+  app_bounds: {age: [1, 100], spo2: [70, 100], pack_years: [0, 150]}
+model:
+  cnn: {filters: [32, 64, 128, 128], kernel: 3, pool: 2, dropout: 0.2, l2: 1.0e-4}
+  bilstm_units: 128
+  attention_units: 128
+  hand_encoder: {units: [128, 128], dropout: 0.3}
+  clin_encoder: {units: [64, 64], dropout: 0.2}
+  fusion: {units: 256, dropout: 0.3, gated_projection: 128, modality_dropout: 0.0}
+  heads: {disease: 5, risk: 3}
+train: {optimizer: adam, lr: 3.0e-4, clipnorm: 5.0, batch_size: 16, epochs: 80, label_smoothing: 0.05,
+        class_weights: true, focal: {enabled: false, gamma: 2.0}, l2: 1.0e-4, lambda_risk: 1.0,
+        reduce_lr: {factor: 0.5, patience: 4}, early_stopping_patience: 12, monitor: val_macro_f1,
+        b3_min_val_macro_f1: 0.40}
+classical: {rf: {n_estimators: 300, min_samples_leaf: 3}, xgb: {n_estimators: 300, max_depth: 4, learning_rate: 0.1}}
+eval: {timing_runs: 30, timing_warmup: 3, calibration_bins: 15, temperature_grid: [0.5, 5.0, 0.01],
+       ablation_shares: [0.0, 0.25, 0.5], mcnemar_pairs: [[F, B3], [F, A7], [F, A5]]}
+explain: {gradcam_layer: conv_block4, clips_per_class: 2, shap_background_k: 20, shap_nsamples: 256,
+          shap_max_samples: 182, shap_waterfalls: 3, sanity_clips: 10, sanity_max_corr: 0.5}
+app: {exp: F_md, max_upload_mb: 10, history_rows: 5, shap_nsamples: 128, shap_timeout_s: 8}

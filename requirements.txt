@@ -1,0 +1,20 @@
+# Runtime + test dependencies (spec AC-0.3). Python 3.10+. Windows-safe.
+tensorflow-cpu>=2.16
+keras>=3
+librosa
+soundfile
+scipy
+numpy
+pandas
+scikit-learn
+xgboost
+shap
+matplotlib
+seaborn
+flask
+pyyaml
+pytest
+joblib
+tqdm
+kaggle
+pydantic>=2

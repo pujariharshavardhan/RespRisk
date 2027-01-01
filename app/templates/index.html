@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout">
+  <section aria-labelledby="form-heading">
+    <p class="section-label">Step 1</p>
+    <h2 id="form-heading">Recording and form</h2>
+    <div class="panel">
+
+      <div id="form-notice" class="notice" role="alert" {% if not message %}hidden{% endif %}>
+        <p id="form-notice-text">{{ message or "" }}</p>
+        <ul id="form-notice-list">
+          {% for field, msg in errors.items() %}<li>{{ msg }}</li>{% endfor %}
+        </ul>
+        {% set first = (errors.keys() | list | first) if errors else "audio" %}
+        <a class="button button-quiet" id="try-again" href="#f-{{ first }}">Try again</a>
+      </div>
+
+      <form id="predict-form" method="post" action="{{ url_for('predict') }}" enctype="multipart/form-data" novalidate>
+        <div class="field{% if errors.audio %} has-error{% endif %}" data-field="audio">
+          <label for="f-audio">Breathing recording</label>
+          <input id="f-audio" name="audio" type="file" accept=".wav,.mp3,.ogg,.flac,audio/*"
+                 aria-describedby="h-audio e-audio">
+          <p class="hint" id="h-audio">WAV, up to {{ max_mb | round | int }} MB. Any sample rate; the first 4 seconds are used.</p>
+          <p class="field-error" id="e-audio">{{ errors.audio or "" }}</p>
+        </div>
+
+        <div class="row">
+          <div class="field{% if errors.age %} has-error{% endif %}" data-field="age">
+            <label for="f-age">Age</label>
+            <input id="f-age" name="age" type="number" inputmode="decimal" step="1"
+                   value="{{ form.age }}" aria-describedby="h-age e-age">
+            <p class="hint" id="h-age">Years, {{ bounds.age[0] | int }} to {{ bounds.age[1] | int }}</p>
+            <p class="field-error" id="e-age">{{ errors.age or "" }}</p>
+          </div>
+          <div class="field{% if errors.spo2 %} has-error{% endif %}" data-field="spo2">
+            <label for="f-spo2">SpO2</label>
+            <input id="f-spo2" name="spo2" type="number" inputmode="decimal" step="0.1"
+                   value="{{ form.spo2 }}" aria-describedby="h-spo2 e-spo2">
+            <p class="hint" id="h-spo2">Percent, {{ bounds.spo2[0] | int }} to {{ bounds.spo2[1] | int }}</p>
+            <p class="field-error" id="e-spo2">{{ errors.spo2 or "" }}</p>
+          </div>
+        </div>
+
+        <fieldset class="field{% if errors.sex %} has-error{% endif %}" data-field="sex" id="f-sex" tabindex="-1">
+          <legend>Sex</legend>
+          {% for key, label in sex_labels.items() %}
+          <label class="choice"><input type="radio" name="sex" value="{{ key }}" {% if form.sex | upper == key %}checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+          <p class="field-error" id="e-sex">{{ errors.sex or "" }}</p>
+        </fieldset>
+
+        <div class="row">
+          <div class="field{% if errors.smoking %} has-error{% endif %}" data-field="smoking">
+            <label for="f-smoking">Smoking</label>
+            <select id="f-smoking" name="smoking" aria-describedby="e-smoking">
+              <option value="" {% if not form.smoking %}selected{% endif %}>Choose</option>
+              {% for key in smoking_options %}
+              <option value="{{ key }}" {% if form.smoking == key %}selected{% endif %}>{{ smoking_labels[key] }}</option>
+              {% endfor %}
+            </select>
+            <p class="field-error" id="e-smoking">{{ errors.smoking or "" }}</p>
+          </div>
+          <div class="field{% if errors.pack_years %} has-error{% endif %}" data-field="pack_years">
+            <label for="f-pack_years">Pack-years</label>
+            <input id="f-pack_years" name="pack_years" type="number" inputmode="decimal" step="0.5"
+                   value="{{ form.pack_years }}" placeholder="0" aria-describedby="h-pack_years e-pack_years">
+            <p class="hint" id="h-pack_years">Packs per day times years smoked</p>
+            <p class="field-error" id="e-pack_years">{{ errors.pack_years or "" }}</p>
+          </div>
+        </div>
+
+        <fieldset class="field{% if errors.symptoms %} has-error{% endif %}" data-field="symptoms" id="f-symptoms" tabindex="-1">
+          <legend>Symptoms</legend>
+          <div class="checks">
+            {% for key in symptom_options %}
+            <label class="choice"><input type="checkbox" name="symptoms" value="{{ key }}" {% if key in form.symptoms %}checked{% endif %}> {{ symptom_labels[key] }}</label>
+            {% endfor %}
+          </div>
+          <p class="field-error" id="e-symptoms">{{ errors.symptoms or "" }}</p>
+        </fieldset>
+
+        <button type="submit" id="submit">Analyse recording</button>
+      </form>
+    </div>
+
+    <div class="panel about" id="about">
+      <h3>About this model</h3>
+      <p>The disease head was trained on the Asthma Detection Dataset v2: five classes (asthma, bronchial, COPD, healthy, pneumonia). The model reads the spectrogram, a set of hand-crafted audio features and the clinical form, and weighs the three with a learned gate.</p>
+      <p>The clinical fields were simulated during training, so the risk tier follows a simulated risk index and says nothing about a real patient.</p>
+      <p>
+        {% if facts.accuracy is not none %}
+        Accuracy on a held-out test split{% if facts.n_test %} of {{ facts.n_test }} clips{% endif %}: {{ "%.1f" | format(facts.accuracy * 100) }}%.
+        {% if facts.quick %}This is a quick pipeline check on synthetic audio and is not a result.{% endif %}
+        {% else %}
+        Accuracy on a held-out test split appears here once the evaluation has been run.
+        {% endif %}
+      </p>
+      <p>Research prototype, built as a university capstone.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="result-heading">
+    <p class="section-label">Step 2</p>
+    <h2 id="result-heading">Result</h2>
+    <div id="skeleton" class="skeleton panel" hidden aria-hidden="true">
+      <div class="bone title"></div>
+      <div class="bone line short"></div>
+      <div class="bone line"></div>
+      <div class="bone line"></div>
+      <div class="bone line short"></div>
+      <div class="bone image"></div>
+      <div class="bone line"></div>
+      <div class="bone line short"></div>
+    </div>
+    <div id="results" aria-live="polite" tabindex="-1">
+      {% if result %}
+        {% include "_result.html" %}
+      {% else %}
+      <div class="panel results-empty">
+        <p>The result appears here after you send a recording.</p>
+        <ol>
+          <li>Choose a short chest recording (WAV).</li>
+          <li>Fill in age, SpO2, sex, smoking and any symptoms.</li>
+          <li>Press "Analyse recording". It takes a few seconds.</li>
+        </ol>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="block history-block">
+      <h3>Recent predictions</h3>
+      <div id="history">{% include "_history.html" %}</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% endblock %}
